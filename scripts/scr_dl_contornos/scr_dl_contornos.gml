@@ -107,9 +107,23 @@ function dl_montar_sombras() {
         for (var _i = 0; _i < _nw; ++_i) {
             var _w = instance_find(occluder_object_index, _i);
             if (_w == noone) continue;
-            scr_dl_vertex_quad(_vb, _w.bbox_left, _w.bbox_top, _w.bbox_right, _w.bbox_bottom);
-            scr_dl_vertex_quad(_vb, _w.bbox_right, _w.bbox_top, _w.bbox_left, _w.bbox_bottom);
-            occluder_count += 1;
+            var _l = _w.bbox_left;
+			var _r = _w.bbox_right;
+			var _t = _w.bbox_top;
+			var _b = _w.bbox_bottom;
+
+			// Superior
+			scr_dl_vertex_quad(_vb, _l, _t, _r, _t);
+
+			// Inferior
+			scr_dl_vertex_quad(_vb, _l, _b, _r, _b);
+
+			// Esquerda
+			scr_dl_vertex_quad(_vb, _l, _t, _l, _b);
+
+			// Direita
+			scr_dl_vertex_quad(_vb, _r, _t, _r, _b);
+			occluder_count += 1;
         }
     }
     var _np = instance_number(obj_player);

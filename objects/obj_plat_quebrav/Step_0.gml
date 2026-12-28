@@ -20,6 +20,8 @@ if (estado == 1) {
     tempo_tremor++;
 
     angle = sin(tempo_tremor * 1.5) * 2;
+	if !place_meeting(x,y,obj_dl_occluder) scr_dl_occluser();
 } else {
+	if place_meeting(x,y,obj_dl_occluder) instance_destroy(occluder);
     angle = 0;
 }
