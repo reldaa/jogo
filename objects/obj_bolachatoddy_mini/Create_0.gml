@@ -1,0 +1,1 @@
+bolachatotal = round(instance_number(obj_bolacha) * 0.8)

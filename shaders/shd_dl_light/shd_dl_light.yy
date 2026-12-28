@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_dl_light",
+  "name":"shd_dl_light",
+  "parent":{
+    "name":"Shaders",
+    "path":"folders/DynamicLights/Shaders.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

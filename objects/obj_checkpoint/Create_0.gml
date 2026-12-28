@@ -1,0 +1,2 @@
+checado = false;
+jatocou = false;

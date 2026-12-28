@@ -1,0 +1,14 @@
+3 OU 4 NIVEIS PRA UMA DEMO
+SPRITES DO PLAYER (TODOS!!!!!!!)
+ANIMAÇÃO DE MORTE
+SOUND DESIGN DECENTE
+LEVEL DESIGN LEGAL PRO PLAYTEST, PARECIDO COM O DO HOTEL DO CELESTE
+
+oq eu ja tenho:
+Movimentação plataforma 2d com: wall jump, coyote time, ledge grab, dash, double jump;
+checkpoints;
+coletáveis;
+checkpoint final;
+plataformas moveis
+plataformas que somem depois de um tempo em cima;
+morte.
