@@ -13,3 +13,5 @@ tempo_tremor = 0;
 
 // Angulo do tremor
 angle = 0;
+
+scr_dl_occluser()

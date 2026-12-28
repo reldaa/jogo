@@ -42,32 +42,6 @@ if (normal_object_name != normal_object_cached_name) {
     }
 }
 
-// Rebuild the shadow geometry from the bounding boxes of all configured occluders.
-// bbox_* already accounts for sprite origin, image_xscale and image_yscale.
-occluder_count = 0;
-vertex_begin(shadow_vertex_buffer, shadow_vertex_format);
-
-if (occluder_object_index != -1 && object_exists(occluder_object_index)) {
-    occluder_count = instance_number(occluder_object_index);
-
-    for (var _i = 0; _i < occluder_count; ++_i) {
-        var _wall = instance_find(occluder_object_index, _i);
-        if (_wall == noone) continue;
-
-        var _left   = _wall.bbox_left;
-        var _top    = _wall.bbox_top;
-        var _right  = _wall.bbox_right;
-        var _bottom = _wall.bbox_bottom;
-
-        // Diagonal 1.
-        scr_dl_vertex_quad(shadow_vertex_buffer, _left, _top, _right, _bottom);
-        // Diagonal 2.
-        scr_dl_vertex_quad(shadow_vertex_buffer, _right, _top, _left, _bottom);
-    }
-}
-
-vertex_end(shadow_vertex_buffer);
-
 
 var _cam = view_camera[camera_view];
 

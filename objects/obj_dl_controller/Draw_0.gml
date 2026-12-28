@@ -80,8 +80,10 @@ draw_clear_alpha(c_black, 0);
 // Ambient contribution. Background layers can keep alpha disabled, so they are not lit.
 draw_surface_ext(application_surface, camera_x, camera_y, _app_draw_scale_x, _app_draw_scale_y, 0, c_white, ambient_alpha);
 
-// 3) Each light gets its own shadow mask and lighting pass.
+dl_montar_sombras();
+
 var _light_count = instance_number(obj_dl_light);
+
 for (var _l = 0; _l < _light_count; ++_l) {
     var _light = instance_find(obj_dl_light, _l);
     if (_light == noone) continue;

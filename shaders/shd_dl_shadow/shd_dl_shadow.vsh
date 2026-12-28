@@ -4,12 +4,21 @@ const float len = 100000.0;
 varying float tdis;
 varying float ldis;
 
+// Espessura iluminada em unidades da room na direção da luz.
+const float BORDA_LUZ = 1.0;
+
 void main() {
     vec2 pos = in_Position.xy;
     vec2 dis = pos - u_pos;
     float sdis = length(dis);
 
-    if (in_Position.z > 1.0) {
+    if (in_Position.z > 3.5) {
+        vec2 ray = (sdis > 0.0001) ? (dis / sdis) : vec2(1.0, 0.0);
+        pos += ray * ((in_Position.z > 5.0) ? len : BORDA_LUZ);
+        // Evita que cada segmento curto produza uma faixa de penumbra.
+        tdis = 0.5;
+        ldis = 1.0;
+    } else if (in_Position.z > 1.0) {
         vec2 direction = (sdis > 0.0001) ? (dis / sdis) : vec2(1.0, 0.0);
         pos += direction * len;
         tdis = in_Position.z - 2.0;

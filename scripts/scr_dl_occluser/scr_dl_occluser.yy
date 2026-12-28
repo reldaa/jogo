@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_dl_occluser",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_dl_occluser",
+  "parent":{
+    "name":"DynamicLights",
+    "path":"folders/DynamicLights.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
