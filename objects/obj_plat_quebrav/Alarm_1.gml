@@ -21,4 +21,5 @@ if (_player != noone) {
 
     tempo_tremor = 0;
     angle = 0;
+	scr_dl_occluser();
 }

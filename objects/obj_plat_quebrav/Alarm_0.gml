@@ -6,6 +6,9 @@ if (estado == 1) {
 
     // Esconde a plataforma
     visible = false;
+	
+	// Para de fazer sombra
+	instance_destroy(occluder);
 
     // Agenda o reaparecimento
     alarm[1] = tempo_reaparecer * room_speed;
