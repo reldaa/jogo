@@ -3,6 +3,11 @@ SPRITES DO PLAYER (TODOS!!!!!!!)
 ANIMAÇÃO DE MORTE
 SOUND DESIGN DECENTE
 LEVEL DESIGN LEGAL PRO PLAYTEST, PARECIDO COM O DO HOTEL DO CELESTE
+ARRUMAR O BUG DE SE O PLAYER DER DASH OU PULAR PRA UMA PLATAFORMA MÓVEL QUE ESTÁ SE MOVENDO COM UMA VELOCIDADE HORIZONTAL NA DIREÇÃO CONTRÁRIA DO PLAYER, ELE É JOGADO PRA CIMA.
+PROGRAMAR A TOCHA
+SISTEMA DE DIALOGO UNDERTALE LIKE PRA CONTAR A HISTORIA DO JOGO
+SPRITES DO VITOR, É SERIO VOCE PRECISA DAR UM JEITO NISSO LOGO!
+
 
 oq eu ja tenho:
 Movimentação plataforma 2d com: wall jump, coyote time, ledge grab, dash, double jump;
@@ -12,3 +17,6 @@ checkpoint final;
 plataformas moveis
 plataformas que somem depois de um tempo em cima;
 morte.
+
+ideia pra historia:
+vitor recebeu uma missao do lorde bolacha: levar a tocha bolachuda até o lugar mais alto do inferno e a colocar na super haste toddy, assim salvando a bolachalandia.
