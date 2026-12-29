@@ -1,5 +1,8 @@
 attribute vec3 in_Position;
+attribute vec4 in_Colour;
 uniform vec2 u_pos;
+uniform vec4 u_view_rect;
+varying vec3 v_receiver;
 const float len = 100000.0;
 varying float tdis;
 varying float ldis;
@@ -28,6 +31,7 @@ void main() {
         tdis = mix(0.5, in_Position.z, ldis);
     }
 
+    v_receiver = vec3((pos - u_view_rect.xy) / u_view_rect.zw, in_Colour.r);
     vec4 object_space_pos = vec4(pos.x, pos.y, 0.0, 1.0);
     gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * object_space_pos;
 }

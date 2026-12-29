@@ -14,7 +14,7 @@ ambient_alpha = clamp(ambient_alpha, 0, 1);
 // controller ID for those callbacks instead of relying on their implicit self.
 normal_surface = -1;
 light_surface  = -1;
-normal_saved_matrix = matrix_get(matrix_world);
+normal_layer_active = false;
 global.__dl_controller_instance = id;
 
 // Camera position is refreshed in Step and shared by all render passes.
@@ -27,8 +27,6 @@ world_scale_y = 1;
 // Resolve configurable object names once. They are refreshed in Step if changed.
 occluder_object_cached_name = "";
 occluder_object_index = -1;
-normal_object_cached_name = "";
-normal_object_index = -1;
 occluder_count = 0;
 
 // Shader uniforms.
@@ -40,9 +38,17 @@ u_light_fov   = shader_get_uniform(shd_dl_light, "u_fov");
 u_light_nmap  = shader_get_sampler_index(shd_dl_light, "u_nmap");
 u_shadow_pos = shader_get_uniform(shd_dl_shadow, "u_pos");
 
-// Shadow vertex buffer.
+u_shadow_view = shader_get_uniform(shd_dl_shadow, "u_view_rect");
+s_norm_map    = shader_get_sampler_index(shd_dl_norm, "u_map");
+u_norm_uv     = shader_get_uniform(shd_dl_norm, "u_uv");
+u_norm_bounds = shader_get_uniform(shd_dl_norm, "u_bounds");
+u_norm_axes   = shader_get_uniform(shd_dl_norm, "u_axes");
+u_norm_owner  = shader_get_uniform(shd_dl_norm, "u_owner");
+
+// Shadow vertex buffer. Red stores the caster ID for this frame.
 vertex_format_begin();
 vertex_format_add_position_3d();
+vertex_format_add_colour();
 shadow_vertex_format = vertex_format_end();
 shadow_vertex_buffer = vertex_create_buffer();
 
@@ -92,18 +98,9 @@ function dl_normal_layer_begin() {
     if (!instance_exists(_controller_id)) return;
 
     with (_controller_id) {
-        if (!surface_exists(normal_surface)) {
-            normal_surface = surface_create(render_width, render_height);
-        }
-
-        normal_saved_matrix = matrix_get(matrix_world);
-        //surface_set_target(normal_surface);
-
-        // Keep GameMaker's active camera matrices unchanged. They already map
-        // world coordinates into the render surface, including non-1:1 views.
-
-        // Transparent pixels are interpreted by shd_dl_light as a flat normal.
-        draw_clear_alpha(c_white, 0);
+        if (!surface_exists(normal_surface)) return;
+        normal_layer_active = surface_set_target(normal_surface);
+        if (normal_layer_active && view_camera[camera_view] != -1) camera_apply(view_camera[camera_view]);
     }
 }
 
@@ -114,8 +111,8 @@ function dl_normal_layer_end() {
     if (!instance_exists(_controller_id)) return;
 
     with (_controller_id) {
-        surface_reset_target();
-        matrix_set(matrix_world, normal_saved_matrix);
+        if (normal_layer_active) surface_reset_target();
+        normal_layer_active = false;
     }
 }
 
@@ -134,14 +131,6 @@ if (occluder_object_name != "") {
     if (occluder_object_index != -1 && !object_exists(occluder_object_index)) {
         show_debug_message("[Dynamic Lighting] '" + occluder_object_name + "' is not a valid object asset.");
         occluder_object_index = -1;
-    }
-}
-if (normal_object_name != "") {
-    normal_object_index = asset_get_index(normal_object_name);
-    normal_object_cached_name = normal_object_name;
-    if (normal_object_index != -1 && !object_exists(normal_object_index)) {
-        show_debug_message("[Dynamic Lighting] '" + normal_object_name + "' is not a valid object asset.");
-        normal_object_index = -1;
     }
 }
 

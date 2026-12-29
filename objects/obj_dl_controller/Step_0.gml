@@ -33,15 +33,6 @@ if (occluder_object_name != occluder_object_cached_name) {
         occluder_object_index = -1;
     }
 }
-if (normal_object_name != normal_object_cached_name) {
-    normal_object_cached_name = normal_object_name;
-    normal_object_index = (normal_object_name == "") ? -1 : asset_get_index(normal_object_name);
-    if (normal_object_index != -1 && !object_exists(normal_object_index)) {
-        show_debug_message("[Dynamic Lighting] '" + normal_object_name + "' is not a valid object asset.");
-        normal_object_index = -1;
-    }
-}
-
 
 var _cam = view_camera[camera_view];
 

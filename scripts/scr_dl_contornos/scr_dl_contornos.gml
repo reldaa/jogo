@@ -78,6 +78,7 @@ function dl_adicionar_player(_vb, _p) {
     if (_len == 0) return 0;
 
     // Mesmo ponto de origem e mesmas escalas do Draw de obj_player.
+    var _tag = dl_id_sombra(_p);
     var _sx = _p.escalax * _p.squash_x;
     var _sy = _p.squash_y;
     var _ox = _p.x - sprite_get_xoffset(_spr) * _sx;
@@ -88,11 +89,17 @@ function dl_adicionar_player(_vb, _p) {
         var _bx = _ox + _b[_j + 2] * _sx;
         var _by = _oy + _b[_j + 3] * _sy;
         vertex_position_3d(_vb, _ax, _ay, 4);
+        vertex_colour(_vb, _tag, 1);
         vertex_position_3d(_vb, _ax, _ay, 6);
+        vertex_colour(_vb, _tag, 1);
         vertex_position_3d(_vb, _bx, _by, 4);
+        vertex_colour(_vb, _tag, 1);
         vertex_position_3d(_vb, _ax, _ay, 6);
+        vertex_colour(_vb, _tag, 1);
         vertex_position_3d(_vb, _bx, _by, 4);
+        vertex_colour(_vb, _tag, 1);
         vertex_position_3d(_vb, _bx, _by, 6);
+        vertex_colour(_vb, _tag, 1);
     }
     return 1;
 }
@@ -107,22 +114,23 @@ function dl_montar_sombras() {
         for (var _i = 0; _i < _nw; ++_i) {
             var _w = instance_find(occluder_object_index, _i);
             if (_w == noone) continue;
+            var _tag = dl_id_sombra(_w);
             var _l = _w.bbox_left;
 			var _r = _w.bbox_right;
 			var _t = _w.bbox_top;
 			var _b = _w.bbox_bottom;
 
 			// Superior
-			scr_dl_vertex_quad(_vb, _l, _t, _r, _t);
+			scr_dl_vertex_quad(_vb, _l, _t, _r, _t, _tag);
 
 			// Inferior
-			scr_dl_vertex_quad(_vb, _l, _b, _r, _b);
+			scr_dl_vertex_quad(_vb, _l, _b, _r, _b, _tag);
 
 			// Esquerda
-			scr_dl_vertex_quad(_vb, _l, _t, _l, _b);
+			scr_dl_vertex_quad(_vb, _l, _t, _l, _b, _tag);
 
 			// Direita
-			scr_dl_vertex_quad(_vb, _r, _t, _r, _b);
+			scr_dl_vertex_quad(_vb, _r, _t, _r, _b, _tag);
 			occluder_count += 1;
         }
     }

@@ -44,7 +44,6 @@
     {"$GMObjectProperty":"v2","%Name":"occluder_object_name","filters":[
         "GMObject",
       ],"listItems":[],"multiselect":false,"name":"occluder_object_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resource":{"name":"obj_dl_occluder","path":"objects/obj_dl_occluder/obj_dl_occluder.yy",},"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"obj_dl_occluder","varType":5,},
-    {"$GMObjectProperty":"v2","%Name":"normal_object_name","filters":[],"listItems":[],"multiselect":false,"name":"normal_object_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"","varType":2,},
     {"$GMObjectProperty":"v2","%Name":"normal_layer_name","filters":[],"listItems":[],"multiselect":false,"name":"normal_layer_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"Normal","varType":2,},
     {"$GMObjectProperty":"v2","%Name":"alpha_begin_layer_name","filters":[],"listItems":[],"multiselect":false,"name":"alpha_begin_layer_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"Background","varType":2,},
     {"$GMObjectProperty":"v2","%Name":"alpha_end_layer_name","filters":[],"listItems":[],"multiselect":false,"name":"alpha_end_layer_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"Background2","varType":2,},
