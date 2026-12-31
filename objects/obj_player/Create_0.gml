@@ -165,7 +165,7 @@ dash_charge = 1;
 if !instance_exists(obj_dl_movinglight) {
 	torch = instance_create_layer(x,y,"dl_lights",obj_dl_movinglight);
 } else {
-	torch = instance_id_get(obj_dl_movinglight);
+	torch = instance_find(obj_dl_movinglight, 0);
 }
 
 torch.estado = 0;

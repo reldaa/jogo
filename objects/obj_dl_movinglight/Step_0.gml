@@ -1,35 +1,39 @@
-// Herdando da luz padrão
-event_inherited();
+if (!instance_exists(obj_player)) exit;
 
-// Posição da luz
-estados[1].dir = point_direction(x,y,mouse_x,mouse_y);
-if mouse_x > obj_player.x and estado == 1 { // Mouse à direita do player
-	// Ficando com o player
-	if !obj_player.naParede {
-		x = obj_player.x + 18 * obj_player.escalax;
-	} else {
-		x = obj_player.x + 18 * -obj_player.escalax;
-	}
-} else {
-	// Ficando com o player
-	if !obj_player.naParede {
-		x = obj_player.x - 18 * obj_player.escalax;
-	} else {
-		x = obj_player.x + 18 * -obj_player.escalax;
-	}
+// Atualizando estado
+if (mouse_check_button(mb_right)) {
+    estado = TOCHA.CONCENTRADA;
 }
+else if (mouse_check_button(mb_left)) {
+    estado = TOCHA.CONTIDA;
+}
+else {
+    estado = TOCHA.NORMAL;
+}
+// Determinando lado da tocha
+var _lado = obj_player.escalax;
+
+if (estado == TOCHA.CONCENTRADA) {
+    _lado = mouse_x >= obj_player.x ? 1 : -1;
+}
+
+if (obj_player.naParede) {
+    _lado = -obj_player.escalax;
+}
+
+// Atualizando posição
+x = obj_player.x + 18 * _lado;
 y = obj_player.y - 10;
 
-// Mantendo o estado
-size	= estados[estado].size;
-dir		= estados[estado].dir;
-str		= estados[estado].str;
-fov		= estados[estado].fov;
+// Atualizando direção
+estados[TOCHA.CONCENTRADA].dir = point_direction(
+    x, y, mouse_x, mouse_y
+);
 
-// Atualizando o estado
-if mouse_check_button_pressed(mb_left) {
-	estado += 1;
-}
-if estado >= array_length(estados) {
-	estado = 0;
-}
+// Aplicando configurações
+var _config = estados[estado];
+
+size = _config.size;
+str  = _config.str;
+dir  = _config.dir;
+fov  = _config.fov;
