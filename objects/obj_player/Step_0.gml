@@ -533,18 +533,18 @@ if dashing {
 	} else escalax = -1;
 } else if (!noChao) {
     if (velv >= 0) {
-        sprite_index = spr_player_fall_1;
+        sprite_index = spr_vitor_fall;
     } else {
-        sprite_index = spr_player_jump;
+        sprite_index = spr_vitor_jump;
     }
 } else if (velh != 0) {
     if (vel <= 3) {
-        sprite_index = spr_player_walk;
+        sprite_index = spr_vitor_walk;
     } else {
-        sprite_index = spr_player_run;
+        sprite_index = spr_vitor_run;
     }
 } else {
-    sprite_index = spr_player_idle;
+    sprite_index = spr_vitor_idle;
 }
 
 #endregion
