@@ -40,8 +40,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_collider_temp",
-    "path":"sprites/spr_collider_temp/spr_collider_temp.yy",
+    "name":"spr_collider_fotossensiveis",
+    "path":"sprites/spr_collider_fotossensiveis/spr_collider_fotossensiveis.yy",
   },
   "spriteMaskId":null,
   "visible":true,

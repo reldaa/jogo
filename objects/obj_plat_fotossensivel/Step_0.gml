@@ -1,16 +1,8 @@
 // Detecta se o jogador está sobre a plataforma
-var _player = collision_rectangle(
-    bbox_left,
-    bbox_top - 4,
-    bbox_right,
-    bbox_top + 2,
-    obj_player,
-    false,
-    true
-);
+iluminado = scr_dl_iluminado(x, y,0.02, occluder);
 
 // Começa a contagem quando o jogador pisa
-if (estado == 0 && _player != noone) {
+if (estado == 0 && iluminado) {
     estado = 1;
     alarm[0] = tempo_sumir * room_speed;
 }
