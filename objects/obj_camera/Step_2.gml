@@ -25,7 +25,7 @@ var input_y = target.camera_dirY;
 
 // Calcula a posição desejada da câmera
 var desired_look = input_x * look_ahead_max;
-var desired_look_y = input_y * look_ahead_y_max;
+var desired_look_y = -input_y * look_ahead_y_max;
 
 // Suavização
 manual_look_x = lerp(manual_look_x, desired_look, smooth_look);

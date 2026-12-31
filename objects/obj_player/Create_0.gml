@@ -74,11 +74,17 @@ global.bolachas = 0;
 
 // nome: [controle do teclado, controle no gamepad]
 controles = {
-    left:  [ord("A"), gp_padl],
-    right: [ord("D"), gp_padr],
-    up:    [vk_space, gp_face1],
-	run:   [vk_shift, gp_face3],
-	dash:  [ord("Q"), gp_shoulderl]
+	// Movimentação
+    left:				[ord("A"), gp_padl],
+    right:				[ord("D"), gp_padr],
+    up:					[vk_space, gp_face1],
+	run:				[vk_shift, gp_face3],
+	dash:				[ord("Q"), gp_shoulderl],
+	// Tocha
+	estadoConcentrado:	[mb_right, gp_shoulderrb],
+	estadoBaixo:		[mb_left, gp_shoulderlb],
+	// Menu
+	pause:				[vk_escape, gp_start]
 };
 
 gamepad_slot = undefined;

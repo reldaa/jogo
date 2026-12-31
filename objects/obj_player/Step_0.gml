@@ -108,22 +108,25 @@ if (!is_undefined(gamepad_slot) && gamepad_is_connected(gamepad_slot)) {
 }
 
 if (gamepad_slot != undefined && gamepad_is_connected(gamepad_slot)) {
-    pulo_gamepad = gamepad_button_check_pressed(gamepad_slot, controles.up[1]);
-    pulo_gamepad_held = gamepad_button_check(gamepad_slot, controles.up[1]);
-	pause_gamepad = gamepad_button_check_pressed(gamepad_slot, gp_start);
-    correr_gamepad = gamepad_button_check(gamepad_slot, controles.run[1]);
-    dash_gamepad = gamepad_button_check_pressed(gamepad_slot, controles.dash[1]);
+    pulo_gamepad =			gamepad_button_check_pressed(gamepad_slot, controles.up[1]);
+    pulo_gamepad_held =		gamepad_button_check(gamepad_slot, controles.up[1]);
+	pause_gamepad =			gamepad_button_check_pressed(gamepad_slot, controles.pause[1]);
+    correr_gamepad =		gamepad_button_check(gamepad_slot, controles.run[1]);
+    dash_gamepad =			gamepad_button_check_pressed(gamepad_slot, controles.dash[1]);
+	concentrado_gamepad =	gamepad_button_check(gamepad_slot, controles.estadoConcentrado[1]);
+	baixo_gamepad =			gamepad_button_check(gamepad_slot, controles.estadoBaixo[1]);
 } else {
-    pulo_gamepad = false;
-    pulo_gamepad_held = false;
-    correr_gamepad = false;
-    dash_gamepad = false;
-	pause_gamepad = false;
+    pulo_gamepad =			false;
+    pulo_gamepad_held =		false;
+    correr_gamepad =		false;
+    dash_gamepad =			false;
+	pause_gamepad =			false;
+	concentrado_gamepad =	false;
+	baixo_gamepad =			false;
 }
 
 if keyboard_check_pressed(vk_escape) or pause_gamepad {
 	global.pause = !global.pause;
-	show_debug_message("pausei ou despausei")
 }
 
 if global.pause {
@@ -131,6 +134,14 @@ if global.pause {
 } else {
 	image_speed = antigaspeed;
 	antigaspeed = image_speed;
+}
+
+if keyboard_check(controles.estadoConcentrado[0]) or concentrado_gamepad {
+	torch.estado = 1;
+} else if keyboard_check(controles.estadoBaixo[0]) or baixo_gamepad {
+	torch.estado = 2;
+} else {
+	torch.estado = 0;
 }
 
 if global.pause == false {

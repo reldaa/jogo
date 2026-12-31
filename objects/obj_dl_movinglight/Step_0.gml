@@ -1,15 +1,5 @@
 if (!instance_exists(obj_player)) exit;
 
-// Atualizando estado
-if (mouse_check_button(mb_right)) {
-    estado = TOCHA.CONCENTRADA;
-}
-else if (mouse_check_button(mb_left)) {
-    estado = TOCHA.CONTIDA;
-}
-else {
-    estado = TOCHA.NORMAL;
-}
 // Determinando lado da tocha
 var _lado = obj_player.escalax;
 
