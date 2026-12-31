@@ -1,5 +1,5 @@
-var _x = 160;
-var _y = 130;
+var _x = 80;
+var _y = 65;
 var _raio = 6;
 
 // Fundo

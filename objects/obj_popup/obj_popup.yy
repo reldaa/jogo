@@ -34,6 +34,8 @@
     {"$GMObjectProperty":"v2","%Name":"divider","filters":[
         "GMSprite",
       ],"listItems":[],"multiselect":false,"name":"divider","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resource":{"name":"spr_divider","path":"sprites/spr_divider/spr_divider.yy",},"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"spr_divider","varType":5,},
+    {"$GMObjectProperty":"v2","%Name":"color_text","filters":[],"listItems":[],"multiselect":false,"name":"color_text","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"$FF000000","varType":7,},
+    {"$GMObjectProperty":"v2","%Name":"color_divider","filters":[],"listItems":[],"multiselect":false,"name":"color_divider","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"$FFFFFFFF","varType":7,},
   ],
   "resourceType":"GMObject",
   "resourceVersion":"2.0",

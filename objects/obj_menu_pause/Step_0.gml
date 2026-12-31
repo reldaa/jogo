@@ -113,7 +113,7 @@ if (!is_undefined(gamepad_slot) && gamepad_is_connected(gamepad_slot)) {
     }
 
     // Opcional: voltar no menu de opções com B / Círculo (gp_face2)
-    if (estado == 1 && gamepad_button_check_pressed(gamepad_slot, gp_face2)) {
+    if (gamepad_button_check_pressed(gamepad_slot, gp_face2)) {
         global.pause = false;
     }
 } else {

@@ -10,8 +10,8 @@ selecionado = 0;
 espacamento = 60;
 
 // Posição do menu
-menu_x = display_get_gui_width() / 2;
-menu_y = display_get_gui_height() / 2;
+menu_x = display_get_gui_width() / 4;
+menu_y = display_get_gui_height() / 4;
 
 // Fonte
 fonte_menu = -1;
@@ -22,8 +22,8 @@ cor_selecionado = c_yellow;
 cor_fundo = c_black;
 
 // Escala dos textos
-escala_normal = 1;
-escala_selecionado = 1.2;
+escala_normal = .8;
+escala_selecionado = 1;
 
 // Alinhamento
 alinhamento = fa_center;

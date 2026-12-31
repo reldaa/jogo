@@ -28,6 +28,7 @@ if (estado == 0) {
 }
 
 #endregion
+
 #region Botões
 
 draw_set_font(fonte_menu_botao);
