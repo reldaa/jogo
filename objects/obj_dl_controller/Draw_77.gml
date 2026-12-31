@@ -1,27 +1,43 @@
-/// obj_dl_controller : Draw Post
 if (!surface_exists(application_surface)) exit;
 
-// output_width/output_height = 0 means use the current game window size.
-var _window_width = max(1, window_get_width());
-var _window_height = max(1, window_get_height());
-var _draw_width = (output_width > 0) ? output_width : _window_width;
-var _draw_height = (output_height > 0) ? output_height : _window_height;
+// Dimensões da janela
+var _ww = max(1, window_get_width());
+var _wh = max(1, window_get_height());
 
-var _surface_width = max(1, surface_get_width(application_surface));
-var _surface_height = max(1, surface_get_height(application_surface));
-var _previous_world_matrix = matrix_get(matrix_world);
+// Dimensões da resolução interna
+var _sw = surface_get_width(application_surface);
+var _sh = surface_get_height(application_surface);
+
+// Maior escala possível mantendo a proporção
+var _scale = min(_ww / _sw, _wh / _sh);
+
+// Dimensões finais
+var _dw = round(_sw * _scale);
+var _dh = round(_sh * _scale);
+
+// Centralização
+var _dx = floor((_ww - _dw) / 2);
+var _dy = floor((_wh - _dh) / 2);
+
+// Salvando matriz
+var _matrix = matrix_get(matrix_world);
 
 matrix_set(matrix_world, matrix_build_identity());
+
+// Limpa as áreas externas
+draw_clear(c_black);
+
+// Desenhando a imagem final
 gpu_set_blendmode_ext(bm_one, bm_zero);
-draw_surface_ext(
+
+draw_surface_stretched(
     application_surface,
-    output_x,
-    output_y,
-    _draw_width / _surface_width,
-    _draw_height / _surface_height,
-    0,
-    c_white,
-    1
+    _dx,
+    _dy,
+    _dw,
+    _dh
 );
+
 gpu_set_blendmode(bm_normal);
-matrix_set(matrix_world, _previous_world_matrix);
+
+matrix_set(matrix_world, _matrix);
