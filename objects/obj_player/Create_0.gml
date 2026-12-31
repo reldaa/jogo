@@ -167,13 +167,15 @@ dash_charge = 1;
 #endregion
 
 #region Iluminação e Sombra
-// tocha
+// Tocha
 if !instance_exists(obj_dl_movinglight) {
 	torch = instance_create_layer(x,y,"dl_lights",obj_dl_movinglight);
 } else {
 	torch = instance_find(obj_dl_movinglight, 0);
 }
-
+// Estado
 torch.estado = 0;
-
+// Direção da mira pelo controle
+mira_dir = 0;
+mira_gamepad = false;
 #endregion

@@ -99,12 +99,6 @@ if (!is_undefined(gamepad_slot) && gamepad_is_connected(gamepad_slot)) {
 
     if (gamepad_button_check(gamepad_slot, gp_padl)) _dir = -1;
     if (gamepad_button_check(gamepad_slot, gp_padr)) _dir =  1;
-	
-	var _ax2 = gamepad_axis_value(gamepad_slot, gp_axisrh);
-    var _ay2 = gamepad_axis_value(gamepad_slot, gp_axisrv);
-
-    if (abs(_ax2) > deadzone) camera_dirX = _ax2;
-    if (abs(_ay2) > deadzone) camera_dirY = _ay2;
 }
 
 if (gamepad_slot != undefined && gamepad_is_connected(gamepad_slot)) {
@@ -136,14 +130,59 @@ if global.pause {
 	antigaspeed = image_speed;
 }
 
-if keyboard_check(controles.estadoConcentrado[0]) or concentrado_gamepad {
-	torch.estado = 1;
-} else if keyboard_check(controles.estadoBaixo[0]) or baixo_gamepad {
-	torch.estado = 2;
-} else {
-	torch.estado = 0;
+#region Controle da tocha
+
+var _concentrado_mouse = mouse_check_button(
+    controles.estadoConcentrado[0]
+);
+
+var _baixo_mouse = mouse_check_button(
+    controles.estadoBaixo[0]
+);
+
+// Atualizando estado da tocha
+if (_concentrado_mouse || concentrado_gamepad) {
+    torch.estado = TOCHA.CONCENTRADA;
+}
+else if (_baixo_mouse || baixo_gamepad) {
+    torch.estado = TOCHA.CONTIDA;
+}
+else {
+    torch.estado = TOCHA.NORMAL;
 }
 
+// Determinando dispositivo de mira
+mira_gamepad = concentrado_gamepad && !_concentrado_mouse;
+
+// Analógico direito
+if (!is_undefined(gamepad_slot)
+&& gamepad_is_connected(gamepad_slot)) {
+
+    var _ax2 = gamepad_axis_value(gamepad_slot, gp_axisrh);
+    var _ay2 = gamepad_axis_value(gamepad_slot, gp_axisrv);
+
+    if (mira_gamepad) {
+
+        // Verificando distância do centro do analógico
+        var _magnitude = point_distance(0, 0, _ax2, _ay2);
+
+        if (_magnitude > deadzone) {
+            mira_dir = point_direction(
+                0, 0,
+                _ax2, _ay2
+            );
+        }
+
+    } else {
+
+        // Look-ahead da câmera
+        if (abs(_ax2) > deadzone) camera_dirX = _ax2;
+        if (abs(_ay2) > deadzone) camera_dirY = _ay2;
+
+    }
+}
+
+#endregion
 if global.pause == false {
 pulo_held = keyboard_check(controles.up[0]) || pulo_gamepad_held;
 tentandoCorrer = keyboard_check(vk_shift) && noChao or (correr_gamepad && noChao);
