@@ -16,6 +16,7 @@ coletáveis;
 checkpoint final;
 plataformas moveis
 plataformas que somem depois de um tempo em cima;
+plataformas oneway;
 morte.
 
 ideia pra historia:

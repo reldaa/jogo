@@ -30,8 +30,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"lava",
-    "path":"sprites/lava/lava.yy",
+    "name":"spr_collider_death",
+    "path":"sprites/spr_collider_death/spr_collider_death.yy",
   },
   "spriteMaskId":null,
   "visible":true,

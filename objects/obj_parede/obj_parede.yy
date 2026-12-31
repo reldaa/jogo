@@ -30,8 +30,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_parede2",
-    "path":"sprites/spr_parede2/spr_parede2.yy",
+    "name":"spr_collider",
+    "path":"sprites/spr_collider/spr_collider.yy",
   },
   "spriteMaskId":null,
   "visible":true,

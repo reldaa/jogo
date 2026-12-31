@@ -31,8 +31,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_parede",
-    "path":"sprites/spr_parede/spr_parede.yy",
+    "name":"spr_collider_oneway",
+    "path":"sprites/spr_collider_oneway/spr_collider_oneway.yy",
   },
   "spriteMaskId":null,
   "visible":true,
