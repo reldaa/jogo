@@ -116,7 +116,6 @@
     {"name":"inst_583A33DA","path":"rooms/rm_fase1/rm_fase1.yy",},
     {"name":"inst_1F892876","path":"rooms/rm_fase1/rm_fase1.yy",},
     {"name":"inst_167F3225","path":"rooms/rm_fase1/rm_fase1.yy",},
-    {"name":"inst_5C491990","path":"rooms/rm_fase1/rm_fase1.yy",},
   ],
   "isDnd":false,
   "layers":[
@@ -171,7 +170,6 @@
             {"$GMOverriddenProperty":"v1","%Name":"","name":"","objectId":{"name":"obj_dl_light","path":"objects/obj_dl_light/obj_dl_light.yy",},"propertyId":{"name":"dir","path":"objects/obj_dl_light/obj_dl_light.yy",},"resourceType":"GMOverriddenProperty","resourceVersion":"2.0","value":"0",},
             {"$GMOverriddenProperty":"v1","%Name":"","name":"","objectId":{"name":"obj_dl_light","path":"objects/obj_dl_light/obj_dl_light.yy",},"propertyId":{"name":"fov","path":"objects/obj_dl_light/obj_dl_light.yy",},"resourceType":"GMOverriddenProperty","resourceVersion":"2.0","value":"360",},
           ],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":0.0,"y":384.0,},
-        {"$GMRInstance":"v4","%Name":"inst_5C491990","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_5C491990","objectId":{"name":"obj_dl_mouselight","path":"objects/obj_dl_mouselight/obj_dl_mouselight.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":512.0,"y":544.0,},
       ],"layers":[],"name":"dl_lights","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRInstanceLayer":"","%Name":"bolachas","depth":500,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[
         {"$GMRInstance":"v4","%Name":"inst_7731A718","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_7731A718","objectId":{"name":"obj_bolachatoddy_mini","path":"objects/obj_bolachatoddy_mini/obj_bolachatoddy_mini.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":0.4999999,"scaleY":0.49999997,"x":3392.0,"y":128.0,},

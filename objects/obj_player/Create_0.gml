@@ -161,5 +161,13 @@ dash_charge = 1;
 #endregion
 
 #region Iluminação e Sombra
+// tocha
+if !instance_exists(obj_dl_movinglight) {
+	torch = instance_create_layer(x,y,"dl_lights",obj_dl_movinglight);
+} else {
+	torch = instance_id_get(obj_dl_movinglight);
+}
+
+torch.estado = 0;
 
 #endregion
