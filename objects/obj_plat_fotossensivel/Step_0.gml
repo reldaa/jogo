@@ -1,5 +1,5 @@
 // Detecta se o jogador está sobre a plataforma
-iluminado = scr_dl_iluminado(x, y,0.02, occluder);
+iluminado = scr_dl_iluminado(x, y,0.04, occluder);
 
 // Começa a contagem quando o jogador pisa
 if (estado == 0 && iluminado) {

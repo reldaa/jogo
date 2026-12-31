@@ -1,15 +1,7 @@
 // Verifica se o jogador ainda está dentro da plataforma
-var _player = collision_rectangle(
-    x-(sprite_width/2)*image_xscale,
-    y-(sprite_height/2)*image_yscale,
-    x+(sprite_width/2)*image_xscale,
-    y+(sprite_height/2)*image_yscale,
-    obj_player,
-    false,
-    true
-);
+var _player = scr_dl_iluminado(x,y,0.04,occluder);
 
-if (_player != noone) {
+if (_player) {
     // Ainda tem alguém dentro: tenta novamente em alguns frames
     alarm[1] = 5;
 } else {
