@@ -1,5 +1,5 @@
 if !global.pause {
-if (dx != 0) {
+if (dx != 0 && dy != 0) {
     var _p = instance_place(x, y, obj_player);
     if (_p != noone && _p.podemexer) {
         // Só empurra se o player estiver na frente do movimento da plataforma

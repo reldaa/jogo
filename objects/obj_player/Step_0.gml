@@ -266,7 +266,9 @@ if (podemexer) {
     var _ledge_encontrado = false;
 
     // Tenta encontrar uma posição ligeiramente mais alta
-    if (ledge_assist && !noChao && !dashing && velv >= 0) {
+    var _frente = instance_place(x + _move_h, y, obj_plat_movel);
+    var _contra = _frente != noone && _frente.dy == 0 && _frente.dx * _move_h < 0;
+    if (!_contra && ledge_assist && !noChao && !dashing && velv >= 0) {
 
         for (var _i = 1; _i <= ledge_max_height; _i++) {
 
