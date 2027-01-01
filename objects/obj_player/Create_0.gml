@@ -32,10 +32,9 @@ dash_dir = 1;
 dashCooldown = .8 * game_get_speed(gamespeed_fps);
 canDash = true;
 
-// Wall Jump
-wall_jump_h = 4;           // Impulso horizontal
-wall_jump_v = 6;          // Impulso vertical
-wall_jump_lock = 12;       // Frames sem controle horizontal
+wall_jump_h = 4;
+wall_jump_v = 6;
+wall_jump_lock = 21;      // Frames sem controle horizontal
 wall_jump_timer = 0;
 wall_dir = 0;
 wall_jump_enabled = true;
