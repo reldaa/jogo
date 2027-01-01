@@ -1,564 +1,151 @@
 diff --git a/objects/obj_dl_controller/Create_0.gml b/objects/obj_dl_controller/Create_0.gml
-index e746b1b..6ad2014 100644
+index 6ad2014..a5a518a 100644
 --- a/objects/obj_dl_controller/Create_0.gml
 +++ b/objects/obj_dl_controller/Create_0.gml
-@@ -14,7 +14,7 @@ ambient_alpha = clamp(ambient_alpha, 0, 1);
+@@ -14,7 +14,6 @@ ambient_alpha = clamp(ambient_alpha, 0, 1);
  // controller ID for those callbacks instead of relying on their implicit self.
  normal_surface = -1;
  light_surface  = -1;
--normal_saved_matrix = matrix_get(matrix_world);
-+normal_layer_active = false;
+-normal_layer_active = false;
  global.__dl_controller_instance = id;
  
  // Camera position is refreshed in Step and shared by all render passes.
-@@ -27,8 +27,6 @@ world_scale_y = 1;
- // Resolve configurable object names once. They are refreshed in Step if changed.
- occluder_object_cached_name = "";
- occluder_object_index = -1;
--normal_object_cached_name = "";
--normal_object_index = -1;
- occluder_count = 0;
- 
- // Shader uniforms.
-@@ -40,9 +38,17 @@ u_light_fov   = shader_get_uniform(shd_dl_light, "u_fov");
- u_light_nmap  = shader_get_sampler_index(shd_dl_light, "u_nmap");
- u_shadow_pos = shader_get_uniform(shd_dl_shadow, "u_pos");
- 
--// Shadow vertex buffer.
-+u_shadow_view = shader_get_uniform(shd_dl_shadow, "u_view_rect");
-+s_norm_map    = shader_get_sampler_index(shd_dl_norm, "u_map");
-+u_norm_uv     = shader_get_uniform(shd_dl_norm, "u_uv");
-+u_norm_bounds = shader_get_uniform(shd_dl_norm, "u_bounds");
-+u_norm_axes   = shader_get_uniform(shd_dl_norm, "u_axes");
-+u_norm_owner  = shader_get_uniform(shd_dl_norm, "u_owner");
-+
-+// Shadow vertex buffer. Red stores the caster ID for this frame.
- vertex_format_begin();
- vertex_format_add_position_3d();
-+vertex_format_add_colour();
- shadow_vertex_format = vertex_format_end();
- shadow_vertex_buffer = vertex_create_buffer();
- 
-@@ -92,18 +98,9 @@ function dl_normal_layer_begin() {
-     if (!instance_exists(_controller_id)) return;
- 
-     with (_controller_id) {
--        if (!surface_exists(normal_surface)) {
--            normal_surface = surface_create(render_width, render_height);
--        }
--
--        normal_saved_matrix = matrix_get(matrix_world);
--        //surface_set_target(normal_surface);
--
--        // Keep GameMaker's active camera matrices unchanged. They already map
--        // world coordinates into the render surface, including non-1:1 views.
--
--        // Transparent pixels are interpreted by shd_dl_light as a flat normal.
--        draw_clear_alpha(c_white, 0);
-+        if (!surface_exists(normal_surface)) return;
-+        normal_layer_active = surface_set_target(normal_surface);
-+        if (normal_layer_active && view_camera[camera_view] != -1) camera_apply(view_camera[camera_view]);
+@@ -85,43 +84,17 @@ if (alpha_begin_layer_name != "" && alpha_end_layer_name != "") {
      }
  }
  
-@@ -114,8 +111,8 @@ function dl_normal_layer_end() {
-     if (!instance_exists(_controller_id)) return;
- 
-     with (_controller_id) {
--        surface_reset_target();
--        matrix_set(matrix_world, normal_saved_matrix);
-+        if (normal_layer_active) surface_reset_target();
-+        normal_layer_active = false;
-     }
- }
- 
-@@ -136,13 +133,5 @@ if (occluder_object_name != "") {
-         occluder_object_index = -1;
-     }
- }
--if (normal_object_name != "") {
--    normal_object_index = asset_get_index(normal_object_name);
--    normal_object_cached_name = normal_object_name;
--    if (normal_object_index != -1 && !object_exists(normal_object_index)) {
--        show_debug_message("[Dynamic Lighting] '" + normal_object_name + "' is not a valid object asset.");
--        normal_object_index = -1;
--    }
--}
- 
- if (show_debug) show_debug_overlay(1);
-diff --git a/objects/obj_dl_controller/Draw_0.gml b/objects/obj_dl_controller/Draw_0.gml
-index 255b081..77654d6 100644
---- a/objects/obj_dl_controller/Draw_0.gml
-+++ b/objects/obj_dl_controller/Draw_0.gml
-@@ -8,12 +8,7 @@ if (resize_application_surface && !application_surface_configured) {
-     application_surface_configured = true;
- }
- 
--if (!surface_exists(normal_surface)) {
--    normal_surface = surface_create(render_width, render_height);
--    surface_set_target(normal_surface);
--    draw_clear_alpha(c_white, 0);
--    surface_reset_target();
--}
-+if (!surface_exists(normal_surface)) exit;
- if (!surface_exists(light_surface)) {
-     light_surface = surface_create(render_width, render_height);
- }
-@@ -52,23 +47,8 @@ var _app_draw_scale_y = (render_height / _app_height) / world_scale_y;
- var _light_draw_scale_x = 1 / max(world_scale_x, 0.0001);
- var _light_draw_scale_y = 1 / max(world_scale_y, 0.0001);
- 
--// 1) Add optional flat-normal sprites to the normal surface.
--//    Detailed normal maps can instead be painted in the configured Normal layer.
--if (normal_object_index != -1 && object_exists(normal_object_index) && surface_exists(normal_surface)) {
--    surface_set_target(normal_surface);
--    shader_set(shd_dl_norm);
+-// The Normal layer is rendered into a separate surface. Its tiles should contain
+-// normal-map pixels (not the regular colour artwork). GameMaker has already
+-// applied the active camera view/projection to this layer, so we must NOT apply
+-// camera_x/camera_y or world_scale a second time here.
+-function dl_normal_layer_begin() {
+-    // Layer-script callbacks execute in the context of whichever instance is
+-    // currently being drawn. Do not read controller variables from implicit self.
+-    if (event_type != ev_draw || event_number != ev_draw_normal) return;
 -
--    var _normal_count = instance_number(normal_object_index);
--    for (var _n = 0; _n < _normal_count; ++_n) {
--        var _normal_instance = instance_find(normal_object_index, _n);
--        if (_normal_instance != noone) {
--            with (_normal_instance) draw_self();
--        }
--    }
+-    var _controller_id = global.__dl_controller_instance;
+-    if (!instance_exists(_controller_id)) return;
 -
--    shader_reset();
--    surface_reset_target();
--}
-+// 1) Monta uma única superfície de normais, compartilhada por todas as luzes.
-+dl_montar_normais(_camera_id);
- 
- // 2) Build the illuminated image on a separate surface.
- surface_set_target(light_surface);
-@@ -93,7 +73,9 @@ for (var _l = 0; _l < _light_count; ++_l) {
-         gpu_set_blendmode_ext_sepalpha(bm_zero, bm_one, bm_one, bm_one);
-         shader_set(shd_dl_shadow);
-         shader_set_uniform_f(u_shadow_pos, _light.x, _light.y);
--        vertex_submit(shadow_vertex_buffer, pr_trianglelist, -1);
-+        shader_set_uniform_f(u_shadow_view, camera_x, camera_y,
-+            camera_get_view_width(_camera_id), camera_get_view_height(_camera_id));
-+        vertex_submit(shadow_vertex_buffer, pr_trianglelist, surface_get_texture(normal_surface));
-         shader_reset();
-     }
- 
-@@ -113,7 +95,7 @@ for (var _l = 0; _l < _light_count; ++_l) {
- 
- surface_reset_target();
- 
--// 4) Composite the lighting result over the original application surface.
-+// 3) Composite the lighting result over the original application surface.
- matrix_set(matrix_world, matrix_build(0, 0, 0, 0, 0, 0, 1, 1, 1));
- gpu_set_blendmode_ext(bm_dest_alpha, bm_inv_dest_alpha);
- // light_surface is in render-pixel space. Draw it across the camera's world
-diff --git a/objects/obj_dl_controller/Draw_72.gml b/objects/obj_dl_controller/Draw_72.gml
-index a1bd0c7..18863f7 100644
---- a/objects/obj_dl_controller/Draw_72.gml
-+++ b/objects/obj_dl_controller/Draw_72.gml
-@@ -1,3 +1,12 @@
- /// obj_dl_controller : Draw Begin
- // Start each application-surface frame transparent. Background alpha is managed by layer scripts.
- draw_clear_alpha(c_black, 0);
-+
-+// Limpa a cada quadro, antes da camada opcional de normais e dos sprites.
-+if (!surface_exists(normal_surface)) {
-+    normal_surface = surface_create(render_width, render_height);
-+}
-+if (surface_exists(normal_surface) && surface_set_target(normal_surface)) {
-+    draw_clear_alpha(c_black, 0);
-+    surface_reset_target();
-+}
-diff --git a/objects/obj_dl_controller/Step_0.gml b/objects/obj_dl_controller/Step_0.gml
-index 0cfa927..c8d8b88 100644
---- a/objects/obj_dl_controller/Step_0.gml
-+++ b/objects/obj_dl_controller/Step_0.gml
-@@ -33,15 +33,6 @@ if (occluder_object_name != occluder_object_cached_name) {
-         occluder_object_index = -1;
-     }
- }
--if (normal_object_name != normal_object_cached_name) {
--    normal_object_cached_name = normal_object_name;
--    normal_object_index = (normal_object_name == "") ? -1 : asset_get_index(normal_object_name);
--    if (normal_object_index != -1 && !object_exists(normal_object_index)) {
--        show_debug_message("[Dynamic Lighting] '" + normal_object_name + "' is not a valid object asset.");
--        normal_object_index = -1;
+-    with (_controller_id) {
+-        if (!surface_exists(normal_surface)) return;
+-        normal_layer_active = surface_set_target(normal_surface);
+-        if (normal_layer_active && view_camera[camera_view] != -1) camera_apply(view_camera[camera_view]);
 -    }
 -}
 -
- 
- var _cam = view_camera[camera_view];
- 
-diff --git a/objects/obj_dl_controller/obj_dl_controller.yy b/objects/obj_dl_controller/obj_dl_controller.yy
-index 607b4fe..b99aebd 100644
---- a/objects/obj_dl_controller/obj_dl_controller.yy
-+++ b/objects/obj_dl_controller/obj_dl_controller.yy
-@@ -44,7 +44,6 @@
-     {"$GMObjectProperty":"v2","%Name":"occluder_object_name","filters":[
-         "GMObject",
-       ],"listItems":[],"multiselect":false,"name":"occluder_object_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resource":{"name":"obj_dl_occluder","path":"objects/obj_dl_occluder/obj_dl_occluder.yy",},"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"obj_dl_occluder","varType":5,},
--    {"$GMObjectProperty":"v2","%Name":"normal_object_name","filters":[],"listItems":[],"multiselect":false,"name":"normal_object_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"","varType":2,},
-     {"$GMObjectProperty":"v2","%Name":"normal_layer_name","filters":[],"listItems":[],"multiselect":false,"name":"normal_layer_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"Normal","varType":2,},
-     {"$GMObjectProperty":"v2","%Name":"alpha_begin_layer_name","filters":[],"listItems":[],"multiselect":false,"name":"alpha_begin_layer_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"Background","varType":2,},
-     {"$GMObjectProperty":"v2","%Name":"alpha_end_layer_name","filters":[],"listItems":[],"multiselect":false,"name":"alpha_end_layer_name","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"Background2","varType":2,},
-diff --git a/options/main/options_main.yy b/options/main/options_main.yy
-index d8d103c..2641a10 100644
---- a/options/main/options_main.yy
-+++ b/options/main/options_main.yy
-@@ -16,7 +16,7 @@
-   "option_legacy_other_behaviour":false,
-   "option_legacy_primitive_drawing":false,
-   "option_mips_for_3d_textures":false,
--  "option_remove_unused_assets":true,
-+  "option_remove_unused_assets":false,
-   "option_sci_usesci":true,
-   "option_spine_licence":false,
-   "option_steam_app_id":"0",
-diff --git a/plataforma rage.yyp b/plataforma rage.yyp
-index 4fde03c..d889b8f 100644
---- a/plataforma rage.yyp	
-+++ b/plataforma rage.yyp	
-@@ -90,6 +90,7 @@
-     {"id":{"name":"ExtensionCore_api","path":"scripts/ExtensionCore_api/ExtensionCore_api.yy",},},
-     {"id":{"name":"GMDiscordSocial_api","path":"scripts/GMDiscordSocial_api/GMDiscordSocial_api.yy",},},
-     {"id":{"name":"scr_dl_contornos","path":"scripts/scr_dl_contornos/scr_dl_contornos.yy",},},
-+    {"id":{"name":"scr_dl_normais","path":"scripts/scr_dl_normais/scr_dl_normais.yy",},},
-     {"id":{"name":"scr_dl_occluser","path":"scripts/scr_dl_occluser/scr_dl_occluser.yy",},},
-     {"id":{"name":"scr_dl_vertex_quad","path":"scripts/scr_dl_vertex_quad/scr_dl_vertex_quad.yy",},},
-     {"id":{"name":"shd_dl_light","path":"shaders/shd_dl_light/shd_dl_light.yy",},},
-diff --git a/scripts/scr_dl_contornos/scr_dl_contornos.gml b/scripts/scr_dl_contornos/scr_dl_contornos.gml
-index b0e8d1f..598a96c 100644
---- a/scripts/scr_dl_contornos/scr_dl_contornos.gml
-+++ b/scripts/scr_dl_contornos/scr_dl_contornos.gml
-@@ -78,6 +78,7 @@ function dl_adicionar_player(_vb, _p) {
-     if (_len == 0) return 0;
- 
-     // Mesmo ponto de origem e mesmas escalas do Draw de obj_player.
-+    var _tag = dl_id_sombra(_p);
-     var _sx = _p.escalax * _p.squash_x;
-     var _sy = _p.squash_y;
-     var _ox = _p.x - sprite_get_xoffset(_spr) * _sx;
-@@ -88,11 +89,17 @@ function dl_adicionar_player(_vb, _p) {
-         var _bx = _ox + _b[_j + 2] * _sx;
-         var _by = _oy + _b[_j + 3] * _sy;
-         vertex_position_3d(_vb, _ax, _ay, 4);
-+        vertex_colour(_vb, _tag, 1);
-         vertex_position_3d(_vb, _ax, _ay, 6);
-+        vertex_colour(_vb, _tag, 1);
-         vertex_position_3d(_vb, _bx, _by, 4);
-+        vertex_colour(_vb, _tag, 1);
-         vertex_position_3d(_vb, _ax, _ay, 6);
-+        vertex_colour(_vb, _tag, 1);
-         vertex_position_3d(_vb, _bx, _by, 4);
-+        vertex_colour(_vb, _tag, 1);
-         vertex_position_3d(_vb, _bx, _by, 6);
-+        vertex_colour(_vb, _tag, 1);
+-function dl_normal_layer_end() {
+-    if (event_type != ev_draw || event_number != ev_draw_normal) return;
+-
+-    var _controller_id = global.__dl_controller_instance;
+-    if (!instance_exists(_controller_id)) return;
+-
+-    with (_controller_id) {
+-        if (normal_layer_active) surface_reset_target();
+-        normal_layer_active = false;
++// A layer de normais é desenhada manualmente apenas na normal_surface.
++normal_layer_id = (normal_layer_name == "") ? -1 : layer_get_id(normal_layer_name);
++normal_tilemap = -1;
++if (normal_layer_id != -1) {
++    normal_tilemap = layer_tilemap_get_id(normal_layer_id);
++    if (normal_tilemap != -1) {
++        layer_set_visible(normal_layer_id, false);
      }
-     return 1;
  }
-@@ -107,22 +114,23 @@ function dl_montar_sombras() {
-         for (var _i = 0; _i < _nw; ++_i) {
-             var _w = instance_find(occluder_object_index, _i);
-             if (_w == noone) continue;
-+            var _tag = dl_id_sombra(_w);
-             var _l = _w.bbox_left;
- 			var _r = _w.bbox_right;
- 			var _t = _w.bbox_top;
- 			var _b = _w.bbox_bottom;
+-
+-normal_layer_id = (normal_layer_name == "") ? -1 : layer_get_id(normal_layer_name);
+-if (normal_layer_name != "" && normal_layer_id != -1) {
+-    layer_script_begin(normal_layer_id, dl_normal_layer_begin);
+-    layer_script_end(normal_layer_id, dl_normal_layer_end);
+-} else if (normal_layer_name != "") {
+-    show_debug_message("[Dynamic Lighting] Normal layer '" + normal_layer_name + "' was not found. Create it, change normal_layer_name, or set it to an empty string to disable normal-map capture.");
++if (normal_layer_name != "" && normal_tilemap == -1) {
++    show_debug_message("[Dynamic Lighting] Tilemap ausente na layer " + normal_layer_name);
+ }
  
- 			// Superior
--			scr_dl_vertex_quad(_vb, _l, _t, _r, _t);
-+			scr_dl_vertex_quad(_vb, _l, _t, _r, _t, _tag);
+ // Cache the configured object assets.
+diff --git a/objects/obj_dl_controller/Draw_77.gml b/objects/obj_dl_controller/Draw_77.gml
+index feaa985..8bffa4b 100644
+--- a/objects/obj_dl_controller/Draw_77.gml
++++ b/objects/obj_dl_controller/Draw_77.gml
+@@ -31,7 +31,7 @@ draw_clear(c_black);
+ gpu_set_blendmode_ext(bm_one, bm_zero);
  
- 			// Inferior
--			scr_dl_vertex_quad(_vb, _l, _b, _r, _b);
-+			scr_dl_vertex_quad(_vb, _l, _b, _r, _b, _tag);
- 
- 			// Esquerda
--			scr_dl_vertex_quad(_vb, _l, _t, _l, _b);
-+			scr_dl_vertex_quad(_vb, _l, _t, _l, _b, _tag);
- 
- 			// Direita
--			scr_dl_vertex_quad(_vb, _r, _t, _r, _b);
-+			scr_dl_vertex_quad(_vb, _r, _t, _r, _b, _tag);
- 			occluder_count += 1;
-         }
-     }
+ draw_surface_stretched(
+-    application_surface,
++    (keyboard_check(vk_f3) && surface_exists(normal_surface)) ? normal_surface : application_surface,
+     _dx,
+     _dy,
+     _dw,
 diff --git a/scripts/scr_dl_normais/scr_dl_normais.gml b/scripts/scr_dl_normais/scr_dl_normais.gml
-new file mode 100644
-index 0000000..8fc02fe
---- /dev/null
+index 8fc02fe..347690c 100644
+--- a/scripts/scr_dl_normais/scr_dl_normais.gml
 +++ b/scripts/scr_dl_normais/scr_dl_normais.gml
-@@ -0,0 +1,148 @@
-+/// Procura uma vez por sprite, inclusive quando o mapa não existe.
-+function dl_mapa_normal(_spr) {
-+    static _cache = {};
-+    var _nome = sprite_get_name(_spr) + "_n";
-+    var _mapa = _cache[$ _nome];
-+    if (!is_undefined(_mapa)) return _mapa;
+@@ -96,13 +96,42 @@ function dl_desenhar_normal(_spr, _img, _x, _y, _sx, _sy, _ang, _alpha, _inst) {
+ function dl_montar_normais(_cam) {
+     normal_owners = {};
+     normal_next_id = 1;
+-    normal_has_pixels = normal_layer_id != -1;
++    normal_has_pixels = normal_tilemap != -1;
+     if (!surface_set_target(normal_surface)) return;
+     camera_apply(_cam);
+     gpu_push_state();
+     gpu_set_blendenable(false);
+     gpu_set_alphatestenable(false);
+     gpu_set_texfilter(false);
 +
-+    // O nome exato sempre tem prioridade. Mantém os recursos originais
-+    // do projeto sem renomear pastas, imagens ou metadados do editor.
-+    var _recurso = _nome;
-+    if (asset_get_type(_nome) != asset_sprite) {
-+        switch (_nome) {
-+            case "spr_player_fall_1_n": _recurso = "spr_player_fall_n"; break;
-+            case "spr_player_wall_n":   _recurso = "spr_player_wallhang_n"; break;
-+            // Os dez frames de caminhada e corrida são iguais nesta versão.
-+            case "spr_player_walk_n":   _recurso = "spr_player_run_n"; break;
++    if (normal_tilemap != -1) {
++        draw_tilemap(normal_tilemap,
++            layer_get_x(normal_layer_id) + tilemap_get_x(normal_tilemap),
++            layer_get_y(normal_layer_id) + tilemap_get_y(normal_tilemap));
++
++        // Atribui o ID do occluder ao terreno sem alterar RGB.
++        // Alfa final = alfa anterior * ID/255. Pixels vazios continuam vazios.
++        gpu_push_state();
++        gpu_set_blendenable(true);
++        gpu_set_colorwriteenable(false, false, false, true);
++        gpu_set_blendmode_ext_sepalpha(bm_zero, bm_one, bm_dest_alpha, bm_zero);
++        var _old_alpha = draw_get_alpha();
++        var _walls = instance_number(obj_dl_occluder);
++        for (var _k = 0; _k < _walls && normal_next_id < 255; ++_k) {
++            var _wall = instance_find(obj_dl_occluder, _k);
++            if (_wall == noone || !variable_instance_exists(_wall, "dl_terrain")) continue;
++            if (_wall.bbox_right <= camera_x || _wall.bbox_bottom <= camera_y
++            || _wall.bbox_left >= camera_x + camera_get_view_width(_cam)
++            || _wall.bbox_top >= camera_y + camera_get_view_height(_cam)) continue;
++            normal_owners[$ string(_wall.id)] = normal_next_id;
++            draw_set_alpha(normal_next_id / 255);
++            draw_rectangle(_wall.bbox_left, _wall.bbox_top,
++                           _wall.bbox_right, _wall.bbox_bottom, false);
++            normal_next_id++;
 +        }
++        draw_set_alpha(_old_alpha);
++        gpu_pop_state();
 +    }
-+    _mapa = -1;
-+    if (asset_get_type(_recurso) == asset_sprite) {
-+        var _id = asset_get_index(_recurso);
-+        if (sprite_exists(_id) && sprite_get_width(_id) == sprite_get_width(_spr)
-+        && sprite_get_height(_id) == sprite_get_height(_spr)) {
-+            _mapa = _id;
-+        }
+     shader_set(shd_dl_norm);
+ 
+     var _layers = layer_get_all();
+@@ -129,6 +158,10 @@ function dl_montar_normais(_cam) {
+             var _obj = layer_instance_get_instance(_el);
+             if (!instance_exists(_obj) || !_obj.visible || _obj.sprite_index == -1) continue;
+ 
++            // O terreno já foi desenhado pelo tilemap. Preserve as normais.
++            if (normal_tilemap != -1 && (_obj.object_index == obj_parede
++            || _obj.object_index == obj_morte)) continue;
++
+             // Os dois Draw personalizados do projeto usam escalas/ângulos próprios.
+             if (_obj.object_index == obj_player) {
+                 dl_desenhar_normal(_obj.sprite_index, _obj.image_index, _obj.x, _obj.y,
+diff --git a/scripts/scr_dl_occluser/scr_dl_occluser.gml b/scripts/scr_dl_occluser/scr_dl_occluser.gml
+index 0ad072d..91e2f85 100644
+--- a/scripts/scr_dl_occluser/scr_dl_occluser.gml
++++ b/scripts/scr_dl_occluser/scr_dl_occluser.gml
+@@ -30,5 +30,8 @@ function scr_dl_occluser() {
+     occluder.image_yscale =
+         _h / sprite_get_height(occluder.sprite_index);
+ 
++    if (object_index == obj_parede || object_index == obj_morte) {
++        occluder.dl_terrain = true;
 +    }
-+    _cache[$ _nome] = _mapa;
-+    return _mapa;
-+}
-+
-+/// O canal A da surface identifica quem projeta a sombra neste pixel.
-+/// 0 = plano, 1..254 = projeção identificada, 255 = normal sem identificação.
-+function dl_id_sombra(_inst) {
-+    return normal_owners[$ string(_inst.id)] ?? 0;
-+}
-+
-+function dl_desenhar_normal(_spr, _img, _x, _y, _sx, _sy, _ang, _alpha, _inst) {
-+    if (_spr == -1 || _alpha <= 0 || _sx == 0 || _sy == 0) return;
-+    // Descarta sprites fora da câmera antes de consultar texturas e reservar IDs.
-+    // Usa o desenho, pois a máscara de colisão pode ter outra forma ou estar vazia.
-+    if (_ang == 0) {
-+        var _left = _x - sprite_get_xoffset(_spr) * _sx;
-+        var _top = _y - sprite_get_yoffset(_spr) * _sy;
-+        var _right = _left + sprite_get_width(_spr) * _sx;
-+        var _bottom = _top + sprite_get_height(_spr) * _sy;
-+        if (max(_left, _right) <= camera_x || min(_left, _right) >= camera_x + render_width / world_scale_x
-+        || max(_top, _bottom) <= camera_y || min(_top, _bottom) >= camera_y + render_height / world_scale_y) return;
-+    }
-+    var _n = sprite_get_number(_spr);
-+    if (_n <= 0) return;
-+    var _frame = ((floor(_img) mod _n) + _n) mod _n;
-+    var _mapa = dl_mapa_normal(_spr);
-+
-+    if (_mapa == -1 || _frame >= sprite_get_number(_mapa)) {
-+        // Só precisamos apagar normais que já foram desenhadas atrás deste sprite.
-+        if (!normal_has_pixels) return;
-+        shader_set_uniform_f(u_norm_owner, 0);
-+    } else {
-+        // Desenhar o sprite original mantém a origem e o recorte pelo alfa dele.
-+        // Converte as UVs entre páginas, mesmo com cortes automáticos diferentes.
-+        var _a = sprite_get_uvs(_spr, _frame);
-+        var _b = sprite_get_uvs(_mapa, _frame);
-+        var _w = sprite_get_width(_spr);
-+        var _h = sprite_get_height(_spr);
-+        var _du = (_b[2] - _b[0]) / max(_b[6] * _w, 0.00001);
-+        var _dv = (_b[3] - _b[1]) / max(_b[7] * _h, 0.00001);
-+        var _kx = _du * _w * _a[6] / max(_a[2] - _a[0], 0.0000001);
-+        var _ky = _dv * _h * _a[7] / max(_a[3] - _a[1], 0.0000001);
-+        shader_set_uniform_f(u_norm_uv, _kx, _ky,
-+            _b[0] + (_a[4] - _b[4]) * _du - _a[0] * _kx,
-+            _b[1] + (_a[5] - _b[5]) * _dv - _a[1] * _ky);
-+        shader_set_uniform_f(u_norm_bounds, _b[0], _b[1], _b[2], _b[3]);
-+        shader_set_uniform_f(u_norm_axes, sign(_sx), sign(_sy), dcos(_ang), dsin(_ang));
-+        texture_set_stage(s_norm_map, sprite_get_texture(_mapa, _frame));
-+
-+        // O player projeta o próprio contorno. As plataformas usam outra instância.
-+        var _caster = noone;
-+        if (_inst != noone) {
-+            if (_inst.object_index == obj_player) _caster = _inst;
-+            else if (variable_instance_exists(_inst, "occluder")) _caster = _inst.occluder;
-+        }
-+        var _tag = 255;
-+        if (instance_exists(_caster) && normal_next_id < 255) {
-+            _tag = normal_next_id;
-+            normal_next_id += 1;
-+            normal_owners[$ string(_caster.id)] = _tag;
-+        }
-+        shader_set_uniform_f(u_norm_owner, _tag / 255);
-+        normal_has_pixels = true;
-+    }
-+    draw_sprite_ext(_spr, _frame, _x, _y, _sx, _sy, _ang, c_white, _alpha);
-+}
-+
-+/// Repete apenas o desenho dos sprites do mundo, na ordem de profundidade.
-+/// Não executa eventos Draw de novo nem inclui as camadas de interface.
-+function dl_montar_normais(_cam) {
-+    normal_owners = {};
-+    normal_next_id = 1;
-+    normal_has_pixels = normal_layer_id != -1;
-+    if (!surface_set_target(normal_surface)) return;
-+    camera_apply(_cam);
-+    gpu_push_state();
-+    gpu_set_blendenable(false);
-+    gpu_set_alphatestenable(false);
-+    gpu_set_texfilter(false);
-+    shader_set(shd_dl_norm);
-+
-+    var _layers = layer_get_all();
-+    array_sort(_layers, function(_a, _b) {
-+        return layer_get_depth(_b) - layer_get_depth(_a);
-+    });
-+    for (var _i = 0; _i < array_length(_layers); ++_i) {
-+        var _layer = _layers[_i];
-+        if (_layer == normal_layer_id || !layer_get_visible(_layer)
-+        || layer_get_depth(_layer) < depth) continue;
-+        var _elements = layer_get_all_elements(_layer);
-+        for (var _j = 0; _j < array_length(_elements); ++_j) {
-+            var _el = _elements[_j];
-+            var _type = layer_get_element_type(_el);
-+            if (_type == layerelementtype_sprite) {
-+                dl_desenhar_normal(layer_sprite_get_sprite(_el), layer_sprite_get_index(_el),
-+                    layer_sprite_get_x(_el) + layer_get_x(_layer),
-+                    layer_sprite_get_y(_el) + layer_get_y(_layer),
-+                    layer_sprite_get_xscale(_el), layer_sprite_get_yscale(_el),
-+                    layer_sprite_get_angle(_el), layer_sprite_get_alpha(_el), noone);
-+                continue;
-+            }
-+            if (_type != layerelementtype_instance) continue;
-+            var _obj = layer_instance_get_instance(_el);
-+            if (!instance_exists(_obj) || !_obj.visible || _obj.sprite_index == -1) continue;
-+
-+            // Os dois Draw personalizados do projeto usam escalas/ângulos próprios.
-+            if (_obj.object_index == obj_player) {
-+                dl_desenhar_normal(_obj.sprite_index, _obj.image_index, _obj.x, _obj.y,
-+                    _obj.escalax * _obj.squash_x, _obj.squash_y, 0, 1, _obj);
-+            } else if (_obj.object_index == obj_plat_quebrav) {
-+                dl_desenhar_normal(_obj.sprite_index, _obj.image_number, _obj.x, _obj.y,
-+                    _obj.image_xscale, _obj.image_yscale, _obj.angle, 1, _obj);
-+            } else {
-+                dl_desenhar_normal(_obj.sprite_index, _obj.image_index, _obj.x, _obj.y,
-+                    _obj.image_xscale, _obj.image_yscale, _obj.image_angle, _obj.image_alpha, _obj);
-+            }
-+        }
-+    }
-+    shader_reset();
-+    gpu_pop_state();
-+    surface_reset_target();
-+}
-diff --git a/scripts/scr_dl_normais/scr_dl_normais.yy b/scripts/scr_dl_normais/scr_dl_normais.yy
-new file mode 100644
-index 0000000..868f881
---- /dev/null
-+++ b/scripts/scr_dl_normais/scr_dl_normais.yy
-@@ -0,0 +1,13 @@
-+{
-+  "$GMScript":"v1",
-+  "%Name":"scr_dl_normais",
-+  "isCompatibility":false,
-+  "isDnD":false,
-+  "name":"scr_dl_normais",
-+  "parent":{
-+    "name":"DynamicLights",
-+    "path":"folders/DynamicLights.yy",
-+  },
-+  "resourceType":"GMScript",
-+  "resourceVersion":"2.0",
-+}
+     occluder.visible = false;
+ }
 \ No newline at end of file
-diff --git a/scripts/scr_dl_vertex_quad/scr_dl_vertex_quad.gml b/scripts/scr_dl_vertex_quad/scr_dl_vertex_quad.gml
-index ec6e1fd..9523482 100644
---- a/scripts/scr_dl_vertex_quad/scr_dl_vertex_quad.gml
-+++ b/scripts/scr_dl_vertex_quad/scr_dl_vertex_quad.gml
-@@ -1,13 +1,19 @@
--/// @function scr_dl_vertex_quad(vb, x1, y1, x2, y2)
-+/// @function scr_dl_vertex_quad(vb, x1, y1, x2, y2, tag)
- /// @description Appends a two-triangle diagonal shadow quad to a vertex buffer.
--function scr_dl_vertex_quad(_vb, _x1, _y1, _x2, _y2) {
-+function scr_dl_vertex_quad(_vb, _x1, _y1, _x2, _y2, _tag = 0) {
-     // Upper triangle. Z > 1 marks vertices that the shadow vertex shader extends.
-     vertex_position_3d(_vb, _x1, _y1, 0);
-+    vertex_colour(_vb, _tag, 1);
-     vertex_position_3d(_vb, _x1, _y1, 2);
-+    vertex_colour(_vb, _tag, 1);
-     vertex_position_3d(_vb, _x2, _y2, 1);
-+    vertex_colour(_vb, _tag, 1);
- 
-     // Lower triangle.
-     vertex_position_3d(_vb, _x1, _y1, 2);
-+    vertex_colour(_vb, _tag, 1);
-     vertex_position_3d(_vb, _x2, _y2, 1);
-+    vertex_colour(_vb, _tag, 1);
-     vertex_position_3d(_vb, _x2, _y2, 3);
-+    vertex_colour(_vb, _tag, 1);
- }
-diff --git a/shaders/shd_dl_norm/shd_dl_norm.fsh b/shaders/shd_dl_norm/shd_dl_norm.fsh
-index 7ef7b31..597ca26 100644
---- a/shaders/shd_dl_norm/shd_dl_norm.fsh
-+++ b/shaders/shd_dl_norm/shd_dl_norm.fsh
-@@ -1,11 +1,28 @@
--//
--// Simple passthrough fragment shader
--//
- varying vec2 v_vTexcoord;
- varying vec4 v_vColour;
-+uniform sampler2D u_map;
-+uniform vec4 u_uv;       // escala e deslocamento do atlas original para o mapa
-+uniform vec4 u_bounds;   // limites do frame do mapa na página de textura
-+uniform vec4 u_axes;     // sinais X e Y, cosseno e seno do ângulo
-+uniform float u_owner;
- 
--void main()
--{
--    vec4 frag = v_vColour * texture2D( gm_BaseTexture, v_vTexcoord );
--	gl_FragColor = vec4(0.5,0.5,1.,frag.a); //forward facing normal color
-+void main() {
-+    float coverage = texture2D(gm_BaseTexture, v_vTexcoord).a * v_vColour.a;
-+    if (coverage <= 0.001) discard;
-+
-+    // Um sprite sem mapa na frente de outro apaga somente a sua silhueta.
-+    gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0);
-+    vec2 uv = v_vTexcoord * u_uv.xy + u_uv.zw;
-+    if (u_owner > 0.0 && uv.x >= u_bounds.x && uv.y >= u_bounds.y
-+        && uv.x < u_bounds.z && uv.y < u_bounds.w) {
-+        vec4 texel = texture2D(u_map, uv);
-+        if (texel.a > 0.001) {
-+            vec3 n = texel.rgb * 2.0 - 1.0;
-+            n.xy *= u_axes.xy;
-+            n.xy = vec2(n.x * u_axes.z - n.y * u_axes.w,
-+                        n.x * u_axes.w + n.y * u_axes.z);
-+            n = mix(vec3(0.0, 0.0, 1.0), n, coverage * texel.a);
-+            gl_FragColor = vec4(n * 0.5 + 0.5, u_owner);
-+        }
-+    }
- }
-diff --git a/shaders/shd_dl_shadow/shd_dl_shadow.fsh b/shaders/shd_dl_shadow/shd_dl_shadow.fsh
-index c169865..9f4da07 100644
---- a/shaders/shd_dl_shadow/shd_dl_shadow.fsh
-+++ b/shaders/shd_dl_shadow/shd_dl_shadow.fsh
-@@ -1,7 +1,14 @@
-+varying vec3 v_receiver;
- varying float tdis;
- varying float ldis;
- 
- void main() {
-+    // Ignora apenas a sombra do dono da normal neste pixel.
-+    // As outras paredes e o contorno projetado no cenário continuam ativos.
-+    if (v_receiver.z > 0.0) {
-+        float owner = texture2D(gm_BaseTexture, v_receiver.xy).a;
-+        if (abs(owner - v_receiver.z) < 0.5 / 255.0) discard;
-+    }
-     float safe_ldis = max(ldis, 0.0001);
-     float strength = (1.0 - abs(tdis - 0.5) * 2.0 / safe_ldis) * 5.0;
-     gl_FragColor = vec4(strength);
-diff --git a/shaders/shd_dl_shadow/shd_dl_shadow.vsh b/shaders/shd_dl_shadow/shd_dl_shadow.vsh
-index 30c82e8..357aa9f 100644
---- a/shaders/shd_dl_shadow/shd_dl_shadow.vsh
-+++ b/shaders/shd_dl_shadow/shd_dl_shadow.vsh
-@@ -1,5 +1,8 @@
- attribute vec3 in_Position;
-+attribute vec4 in_Colour;
- uniform vec2 u_pos;
-+uniform vec4 u_view_rect;
-+varying vec3 v_receiver;
- const float len = 100000.0;
- varying float tdis;
- varying float ldis;
-@@ -28,6 +31,7 @@ void main() {
-         tdis = mix(0.5, in_Position.z, ldis);
-     }
- 
-+    v_receiver = vec3((pos - u_view_rect.xy) / u_view_rect.zw, in_Colour.r);
-     vec4 object_space_pos = vec4(pos.x, pos.y, 0.0, 1.0);
-     gl_Position = gm_Matrices[MATRIX_WORLD_VIEW_PROJECTION] * object_space_pos;
- }

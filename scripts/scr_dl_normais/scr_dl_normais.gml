@@ -96,13 +96,42 @@ function dl_desenhar_normal(_spr, _img, _x, _y, _sx, _sy, _ang, _alpha, _inst) {
 function dl_montar_normais(_cam) {
     normal_owners = {};
     normal_next_id = 1;
-    normal_has_pixels = normal_layer_id != -1;
+    normal_has_pixels = normal_tilemap != -1;
     if (!surface_set_target(normal_surface)) return;
     camera_apply(_cam);
     gpu_push_state();
     gpu_set_blendenable(false);
     gpu_set_alphatestenable(false);
     gpu_set_texfilter(false);
+
+    if (normal_tilemap != -1) {
+        draw_tilemap(normal_tilemap,
+            layer_get_x(normal_layer_id) + tilemap_get_x(normal_tilemap),
+            layer_get_y(normal_layer_id) + tilemap_get_y(normal_tilemap));
+
+        // Atribui o ID do occluder ao terreno sem alterar RGB.
+        // Alfa final = alfa anterior * ID/255. Pixels vazios continuam vazios.
+        gpu_push_state();
+        gpu_set_blendenable(true);
+        gpu_set_colorwriteenable(false, false, false, true);
+        gpu_set_blendmode_ext_sepalpha(bm_zero, bm_one, bm_dest_alpha, bm_zero);
+        var _old_alpha = draw_get_alpha();
+        var _walls = instance_number(obj_dl_occluder);
+        for (var _k = 0; _k < _walls && normal_next_id < 255; ++_k) {
+            var _wall = instance_find(obj_dl_occluder, _k);
+            if (_wall == noone || !variable_instance_exists(_wall, "dl_terrain")) continue;
+            if (_wall.bbox_right <= camera_x || _wall.bbox_bottom <= camera_y
+            || _wall.bbox_left >= camera_x + camera_get_view_width(_cam)
+            || _wall.bbox_top >= camera_y + camera_get_view_height(_cam)) continue;
+            normal_owners[$ string(_wall.id)] = normal_next_id;
+            draw_set_alpha(normal_next_id / 255);
+            draw_rectangle(_wall.bbox_left, _wall.bbox_top,
+                           _wall.bbox_right, _wall.bbox_bottom, false);
+            normal_next_id++;
+        }
+        draw_set_alpha(_old_alpha);
+        gpu_pop_state();
+    }
     shader_set(shd_dl_norm);
 
     var _layers = layer_get_all();
@@ -128,6 +157,10 @@ function dl_montar_normais(_cam) {
             if (_type != layerelementtype_instance) continue;
             var _obj = layer_instance_get_instance(_el);
             if (!instance_exists(_obj) || !_obj.visible || _obj.sprite_index == -1) continue;
+
+            // O terreno já foi desenhado pelo tilemap. Preserve as normais.
+            if (normal_tilemap != -1 && (_obj.object_index == obj_parede
+            || _obj.object_index == obj_morte)) continue;
 
             // Os dois Draw personalizados do projeto usam escalas/ângulos próprios.
             if (_obj.object_index == obj_player) {

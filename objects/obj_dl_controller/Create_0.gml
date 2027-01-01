@@ -14,7 +14,6 @@ ambient_alpha = clamp(ambient_alpha, 0, 1);
 // controller ID for those callbacks instead of relying on their implicit self.
 normal_surface = -1;
 light_surface  = -1;
-normal_layer_active = false;
 global.__dl_controller_instance = id;
 
 // Camera position is refreshed in Step and shared by all render passes.
@@ -85,43 +84,17 @@ if (alpha_begin_layer_name != "" && alpha_end_layer_name != "") {
     }
 }
 
-// The Normal layer is rendered into a separate surface. Its tiles should contain
-// normal-map pixels (not the regular colour artwork). GameMaker has already
-// applied the active camera view/projection to this layer, so we must NOT apply
-// camera_x/camera_y or world_scale a second time here.
-function dl_normal_layer_begin() {
-    // Layer-script callbacks execute in the context of whichever instance is
-    // currently being drawn. Do not read controller variables from implicit self.
-    if (event_type != ev_draw || event_number != ev_draw_normal) return;
-
-    var _controller_id = global.__dl_controller_instance;
-    if (!instance_exists(_controller_id)) return;
-
-    with (_controller_id) {
-        if (!surface_exists(normal_surface)) return;
-        normal_layer_active = surface_set_target(normal_surface);
-        if (normal_layer_active && view_camera[camera_view] != -1) camera_apply(view_camera[camera_view]);
-    }
-}
-
-function dl_normal_layer_end() {
-    if (event_type != ev_draw || event_number != ev_draw_normal) return;
-
-    var _controller_id = global.__dl_controller_instance;
-    if (!instance_exists(_controller_id)) return;
-
-    with (_controller_id) {
-        if (normal_layer_active) surface_reset_target();
-        normal_layer_active = false;
-    }
-}
-
+// A layer de normais é desenhada manualmente apenas na normal_surface.
 normal_layer_id = (normal_layer_name == "") ? -1 : layer_get_id(normal_layer_name);
-if (normal_layer_name != "" && normal_layer_id != -1) {
-    layer_script_begin(normal_layer_id, dl_normal_layer_begin);
-    layer_script_end(normal_layer_id, dl_normal_layer_end);
-} else if (normal_layer_name != "") {
-    show_debug_message("[Dynamic Lighting] Normal layer '" + normal_layer_name + "' was not found. Create it, change normal_layer_name, or set it to an empty string to disable normal-map capture.");
+normal_tilemap = -1;
+if (normal_layer_id != -1) {
+    normal_tilemap = layer_tilemap_get_id(normal_layer_id);
+    if (normal_tilemap != -1) {
+        layer_set_visible(normal_layer_id, false);
+    }
+}
+if (normal_layer_name != "" && normal_tilemap == -1) {
+    show_debug_message("[Dynamic Lighting] Tilemap ausente na layer " + normal_layer_name);
 }
 
 // Cache the configured object assets.

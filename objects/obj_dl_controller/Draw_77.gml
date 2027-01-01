@@ -31,7 +31,7 @@ draw_clear(c_black);
 gpu_set_blendmode_ext(bm_one, bm_zero);
 
 draw_surface_stretched(
-    application_surface,
+    (keyboard_check(vk_f3) && surface_exists(normal_surface)) ? normal_surface : application_surface,
     _dx,
     _dy,
     _dw,

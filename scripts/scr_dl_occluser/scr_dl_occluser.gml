@@ -30,5 +30,8 @@ function scr_dl_occluser() {
     occluder.image_yscale =
         _h / sprite_get_height(occluder.sprite_index);
 
+    if (object_index == obj_parede || object_index == obj_morte) {
+        occluder.dl_terrain = true;
+    }
     occluder.visible = false;
 }
