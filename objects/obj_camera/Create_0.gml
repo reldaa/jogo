@@ -1,7 +1,7 @@
 target = obj_player;
 
-cam_w = 640;
-cam_h = 360;
+cam_w = 854;
+cam_h = 480;
 
 view_enabled = true;
 view_visible[0] = true;
@@ -15,8 +15,8 @@ look_ahead = 0;
 look_speed = 0.06;
 
 // Look-ahead manual
-look_ahead_max = 120;
-look_ahead_y_max = 90;
+look_ahead_max = 240;
+look_ahead_y_max = 190;
 
 manual_look_x = 0;
 manual_look_y = 0;

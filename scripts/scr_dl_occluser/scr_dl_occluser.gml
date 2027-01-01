@@ -18,4 +18,5 @@ function scr_dl_occluser() {
     occluder.y = y + (_h / 2 - _oy) * image_yscale;
 
     occluder.visible = false;
+	occluder.pai = self;
 }

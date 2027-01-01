@@ -35,22 +35,3 @@ if (occluder_object_name != occluder_object_cached_name) {
 }
 
 var _cam = view_camera[camera_view];
-
-if (_cam != -1) {
-    show_debug_message(
-        "REAL CAMERA: " +
-        string(obj_camera.cam_x) + ", " +
-        string(obj_camera.cam_y)
-    );
-
-    show_debug_message(
-        "DL CAMERA: " +
-        string(camera_x) + ", " +
-        string(camera_y)
-    );
-    show_debug_message(
-        "PLAYER POSITION " +
-        string(obj_player.x) + ", " +
-        string(obj_player.y)
-    );
-}
