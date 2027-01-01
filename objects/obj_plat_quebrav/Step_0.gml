@@ -19,7 +19,7 @@ if (estado == 0 && _player != noone) {
 if (estado == 1) {
     tempo_tremor++;
 
-    angle = sin(tempo_tremor * 1.5) * 2;
+    angle = sin(tempo_tremor * .8) * 2;
 } else {
     angle = 0;
 }
