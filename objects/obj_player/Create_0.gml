@@ -66,6 +66,7 @@ buffer_time = 0;
 #region Bolachas
 
 global.bolachas = 0;
+bolachasColetadas = [];
 
 #endregion
 

@@ -12,7 +12,7 @@ draw_set_colour(color_text);
 
 // Desenhando texto na tela
 draw_text(viewportWidth/2, viewportHeight/3, text);
-draw_text_transformed(viewportWidth/2, viewportHeight/3 + 20, text2, .4,.4,0);
+draw_text_transformed(viewportWidth/2, viewportHeight/3 + 30, text2, .4,.4,0);
 
 // Resetando tudo
 draw_set_alpha(1);
