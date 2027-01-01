@@ -41,7 +41,8 @@ botoes_principais = [
     "Fullscreen",
 	"Screenshake",
 	"Music",
-    "Go Back"
+    "Resume",
+	"Save and Quit"
 ];
 
 // Configurações

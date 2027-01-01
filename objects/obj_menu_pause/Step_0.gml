@@ -213,6 +213,10 @@ if (_ativar) {
             case 4:
                 global.pause = false;
             break;
+			
+			case 5:
+				game_end();
+			break;
 
         }
 
