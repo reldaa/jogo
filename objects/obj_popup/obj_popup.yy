@@ -30,6 +30,7 @@
   "physicsStartAwake":true,
   "properties":[
     {"$GMObjectProperty":"v2","%Name":"text","filters":[],"listItems":[],"multiselect":false,"name":"text","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"\"Fase 1\"","varType":2,},
+    {"$GMObjectProperty":"v2","%Name":"text2","filters":[],"listItems":[],"multiselect":false,"name":"text2","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"\"Os portões do inferno\"","varType":2,},
     {"$GMObjectProperty":"v2","%Name":"temponatela","filters":[],"listItems":[],"multiselect":false,"name":"temponatela","rangeEnabled":false,"rangeMax":10.0,"rangeMin":0.0,"resourceType":"GMObjectProperty","resourceVersion":"2.0","value":"5","varType":0,},
     {"$GMObjectProperty":"v2","%Name":"divider","filters":[
         "GMSprite",

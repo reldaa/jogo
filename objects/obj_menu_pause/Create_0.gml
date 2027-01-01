@@ -7,11 +7,11 @@ estado = 0;
 selecionado = 0;
 
 // Espaçamento entre os botões
-espacamento = 60;
+espacamento = 40;
 
 // Posição do menu
-menu_x = display_get_gui_width() / 4;
-menu_y = display_get_gui_height() / 4;
+menu_x = 854/2;
+menu_y = 480/2;
 
 // Fonte
 fonte_menu = -1;
@@ -60,8 +60,8 @@ fonte_menu_botao = fnt_menuBotao;
 sprite_botao = spr_menu_botao2;
 
 // Dimensões
-botao_largura = 300;
-botao_altura = 72;
+botao_largura = 200;
+botao_altura = 48;
 
 // Cores
 botao_cor_normal = c_gray;

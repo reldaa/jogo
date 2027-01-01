@@ -1,7 +1,7 @@
 // Configurações da viewport
 var viewport = room_get_viewport(room, 0);
-var viewportWidth = viewport[3]/2;
-var viewportHeight = viewport[4]/2;
+var viewportWidth = 854;
+var viewportHeight = 480;
 
 // Configurações do texto
 draw_set_font(fnt_bolachasfaltando);
@@ -12,7 +12,7 @@ draw_set_colour(color_text);
 
 // Desenhando texto na tela
 draw_text(viewportWidth/2, viewportHeight/3, text);
-draw_text(viewportWidth/2, viewportHeight/3 + 40, text);
+draw_text_transformed(viewportWidth/2, viewportHeight/3 + 20, text2, .4,.4,0);
 
 // Resetando tudo
 draw_set_alpha(1);

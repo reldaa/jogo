@@ -1,3 +1,9 @@
+if instance_exists(obj_camera) {
+	menu_x = obj_camera.cam_w / 2;
+	menu_y = obj_camera.cam_h / 2;
+} else {
+	exit;
+}
 if global.pause == true {
 layer_set_visible("bg_pausemenu", true);
 #region Preparação
