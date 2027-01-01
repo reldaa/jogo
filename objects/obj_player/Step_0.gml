@@ -210,7 +210,6 @@ if ((keyboard_check_pressed(controles.dash[0]) || dash_gamepad) && canDash && po
     dash_timer = dash_duracao;
     dash_dir = _dash_dir;
     canDash = false;
-    alarm[1] = dashCooldown;
 }
 
 if (dashing) {
@@ -227,6 +226,9 @@ if (dashing) {
     // Mantém o impulso do wall jump
 } else {
     velh = _dir * vel;
+	if noChao and !canDash {
+		canDash = true;
+	}
 }
 }
 

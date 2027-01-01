@@ -24,7 +24,7 @@ draw_set_font(fonte_menu_titulo);
 draw_set_color(c_white);
 
 if (estado == 0) {
-    draw_text(menu_x, menu_y - 160, "PAUSADO");
+    // draw_text(menu_x, menu_y - 160, "PAUSADO");
 }
 
 #endregion
