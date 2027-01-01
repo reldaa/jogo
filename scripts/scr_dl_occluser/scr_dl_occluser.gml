@@ -1,22 +1,34 @@
 function scr_dl_occluser() {
-    occluder = instance_create_layer(x, y, "occluders", obj_dl_occluder);
 
-    // Dimensões do sprite original
-    var _w = sprite_get_width(sprite_index);
-    var _h = sprite_get_height(sprite_index);
+    // Evita duplicar occluders
+    if (!variable_instance_exists(id, "occluder")
+    || !instance_exists(occluder)) {
 
-    // Origem do sprite original
-    var _ox = sprite_get_xoffset(sprite_index);
-    var _oy = sprite_get_yoffset(sprite_index);
+        occluder = instance_create_layer(
+            x, y,
+            "occluders",
+            obj_dl_occluder
+        );
+    }
 
-    // Escala do occluder
-    occluder.image_xscale = image_xscale * _w / sprite_get_width(occluder.sprite_index);
-    occluder.image_yscale = image_yscale * _h / sprite_get_height(occluder.sprite_index);
+    // Dimensões reais da colisão
+    var _w = bbox_right - bbox_left;
+    var _h = bbox_bottom - bbox_top;
 
-    // Centralização do occluder
-    occluder.x = x + (_w / 2 - _ox) * image_xscale;
-    occluder.y = y + (_h / 2 - _oy) * image_yscale;
+    // Centro real da colisão
+    var _cx = (bbox_left + bbox_right) * 0.5;
+    var _cy = (bbox_top + bbox_bottom) * 0.5;
+
+    // Atualizando posição
+    occluder.x = _cx;
+    occluder.y = _cy;
+
+    // Atualizando dimensões
+    occluder.image_xscale =
+        _w / sprite_get_width(occluder.sprite_index);
+
+    occluder.image_yscale =
+        _h / sprite_get_height(occluder.sprite_index);
 
     occluder.visible = false;
-	occluder.pai = self;
 }

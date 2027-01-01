@@ -13,7 +13,5 @@ if (dx != 0 && dy != 0) {
         }
     }
 }
-
-occluder.x = x;
-occluder.y = y;
+scr_dl_occluser();
 }
